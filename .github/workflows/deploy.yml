@@ -29,12 +29,14 @@ jobs:
           git -C /tmp/repos/llvmorg-1.0.0 sparse-checkout set --no-cone \
             /llvm/include/ /llvm/lib/
 
-          # 2. 1st Breakthrough (llvmorg-3.0.0): PTX existed here; NVPTX came later
+          # 2. 1st Breakthrough (llvmorg-3.0.0): nested under llvm/ (and cfe/)
           git clone --depth 1 --filter=blob:none --sparse --branch llvmorg-3.0.0 \
             https://github.com/llvm/llvm-project.git /tmp/repos/llvmorg-3.0.0
           git -C /tmp/repos/llvmorg-3.0.0 sparse-checkout set --no-cone \
-            /include/llvm/IR/ /include/llvm/Transforms/ /lib/IR/ /lib/Transforms/Scalar/ \
-            /lib/Target/X86/ /lib/Target/PTX/
+            /llvm/include/llvm/IR/ /llvm/include/llvm/Transforms/ \
+            /llvm/lib/IR/ /llvm/lib/Transforms/Scalar/ \
+            /llvm/lib/Target/X86/ /llvm/lib/Target/PTX/ \
+            /cfe/lib/Lex/ /cfe/lib/Parse/ /cfe/lib/Sema/ /cfe/lib/CodeGen/
 
           # 3. 2nd Breakthrough (llvmorg-10.0.0) & Modern Milestone (llvmorg-23.1.0)
           for TAG in llvmorg-10.0.0 llvmorg-23.1.0; do
