@@ -25,9 +25,9 @@ VERSION_META = [
         "notes": "Unified Clang + LLVM + MLIR monorepo with mature NVPTX and AMDGPU backends powering ROCm and modern AI compilers."
     },
     {
-        "tag": "llvmorg-latest",
-        "era": "Current Modern Era: Opaque Pointers, New Pass Manager & Modern GPUs",
-        "notes": "Latest stable LLVM/Clang release with opaque pointers, New Pass Manager, and modern NVIDIA/AMD GPU instruction scheduling."
+        "tag": "llvmorg-23.1.0",
+        "era": "Modern Era: LLVM 23.1.0, Zen 6, AMDGPU GFX1310 & C++26",
+        "notes": "LLVM 23.1.0 release with AMD Zen 6 (znver6), AMDGPU GFX1310, NVIDIA Rigel, and expanded C++26 support."
     },
 ]
 
@@ -419,7 +419,7 @@ def main():
 </head>
 <body>
 <h1>LLVM & Clang Architecture Timeline Explorer</h1>
-<p>Traces LLVM from its 2003 SSA prototype (llvmorg-1.0.0) through self-hosting Clang (llvmorg-3.0.0) and the MLIR/GPU monorepo (llvmorg-10.0.0) to the latest release—sliced to core IR, scalar optimizers, Clang CodeGen, and NVIDIA (NVPTX) / AMD (AMDGPU) backends.</p>
+<p>Traces LLVM from its 2003 SSA prototype (llvmorg-1.0.0) through self-hosting Clang (llvmorg-3.0.0) and the MLIR/GPU monorepo (llvmorg-10.0.0) to LLVM 23.1.0—sliced to core IR, scalar optimizers, Clang CodeGen, and NVIDIA (NVPTX) / AMD (AMDGPU) backends.</p>
 <table>
   <thead>
     <tr>
