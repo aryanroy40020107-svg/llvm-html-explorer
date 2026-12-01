@@ -1,0 +1,70 @@
+name: Build and Deploy LLVM/Clang Timeline Explorer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout script repository
+        uses: actions/checkout@v5
+
+      - name: Sparse-checkout LLVM/Clang core & GPU backends across 4 eras
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/repos
+
+          # 1. Birth (llvmorg-1.0.0): nested under llvm/
+          git clone --depth 1 --filter=blob:none --sparse --branch llvmorg-1.0.0 \
+            https://github.com/llvm/llvm-project.git /tmp/repos/llvmorg-1.0.0
+          git -C /tmp/repos/llvmorg-1.0.0 sparse-checkout set \
+            llvm/include llvm/lib
+
+          # 2. 1st Breakthrough (llvmorg-3.0.0)
+          git clone --depth 1 --filter=blob:none --sparse --branch llvmorg-3.0.0 \
+            https://github.com/llvm/llvm-project.git /tmp/repos/llvmorg-3.0.0
+          git -C /tmp/repos/llvmorg-3.0.0 sparse-checkout set \
+            include/llvm/IR include/llvm/Transforms lib/IR lib/Transforms/Scalar \
+            lib/Target/X86 lib/Target/PTX lib/Target/NVPTX
+
+          # 3. 2nd Breakthrough (llvmorg-10.0.0) & Latest stable llvmorg release
+          LATEST_TAG=$(
+            git ls-remote --tags --refs https://github.com/llvm/llvm-project.git 'refs/tags/llvmorg-*' \
+              | awk -F/ '{print $3}' \
+              | grep -vE '(-|rc)' \
+              | sort -V \
+              | tail -n 1
+          )
+          test -n "$LATEST_TAG"
+          echo "Resolved latest LLVM tag: $LATEST_TAG"
+
+          for PAIR in "llvmorg-10.0.0:llvmorg-10.0.0" "$LATEST_TAG:llvmorg-latest"; do
+            SRC_TAG="${PAIR%%:*}"
+            DST_DIR="${PAIR##*:}"
+            git clone --depth 1 --filter=blob:none --sparse --branch "$SRC_TAG" \
+              https://github.com/llvm/llvm-project.git "/tmp/repos/$DST_DIR"
+            git -C "/tmp/repos/$DST_DIR" sparse-checkout set \
+              clang/lib/Lex clang/lib/Parse clang/lib/Sema clang/lib/CodeGen \
+              llvm/lib/IR llvm/lib/Transforms/Scalar llvm/lib/Transforms/Vectorize \
+              llvm/lib/Target/NVPTX llvm/lib/Target/AMDGPU
+          done
+
+      - name: Generate Multi-Version Clickable HTML
+        run: |
+          python3 build_html.py /tmp/repos /tmp/site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/site
+
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
